@@ -2,7 +2,35 @@
 
 Two standalone, composable GenLayer Intelligent Contracts for scoped, semantic replay protection. Two differently worded claims can refer to the same entitlement even when their byte hashes differ.
 
-**Status:** V1 development candidate; local mock tests and CI are supplied. Studionet deployment and live consensus tests are not yet recorded.
+**V1 · GenLayer Studionet · Two composable contracts · 11 passing mock tests**
+
+SEMNULL brings semantic replay protection to on-chain workflows: consensus distinguishes reworded claims from genuinely different claims, while a deterministic consumption gate enforces one-time use of accepted nullifiers.
+
+## Live Studionet deployments and evidence
+
+| Contract | Address / Open in Studio |
+|---|---|
+| SemanticNullifierRegistry | [`0x69fdB5FDD9B276A5662460C258E1d519EFE10962`](https://studio.genlayer.com/?import-contract=0x69fdB5FDD9B276A5662460C258E1d519EFE10962) |
+| NullifierConsumptionGate | [`0xD2E746159CE86885Fb7a7F65f0dAaF639E565F98`](https://studio.genlayer.com/?import-contract=0xD2E746159CE86885Fb7a7F65f0dAaF639E565F98) |
+
+| Test | Observed result | Transaction hash |
+|---|---|---|
+| Original claim | FINALIZED SUCCESS — DISTINCT (state readback) | `0x2b3f9ae7cc3aea73c46caebe14d1656baa2b538200ab1d490b9fc5c3d6c56e80` |
+| Reworded claim | FINALIZED SUCCESS — SAME (consensus) | `0x997e8aeacbfbd82534e2a83ffb6bb801f6d497980fee08aa828ad757573e8c0e` |
+| Different item | FINALIZED SUCCESS — DISTINCT (consensus) | `0xc746542cd6bff267b6490567e277e3b2b55c5239c7f2264c8475f7a7b70a7339` |
+| Ambiguous claim | FINALIZED SUCCESS — UNKNOWN eligibility and labels (consensus) | `0x77ef4b9aa982349fc31b586001c8417562f69667deb62c0fb60d776c552f831f` |
+| Consume original | FINALIZED SUCCESS — receipt returned | `0xeeb74b9465d34af4806926b881049eed68bf78445ad18eb117d0bc2ce7439efb` |
+| Repeat consumption | FINALIZED ERROR — already consumed (expected rejection) | `0x82d5e9f21769cb0b59f55d05bb0e469b84934ea6010790eccac52e187a4163e8` |
+
+The gate binding readback matches the deployed registry. The original DISTINCT claim and consumption receipt share the same nullifier, scope, owner and decision hash.
+
+| Evidence field | Value |
+|---|---|
+| Nullifier | `c830b7a7fcbbb8d4c40d15d2be3d3ee1ef618292daeef489a2112112e8f87c3e` |
+| Decision hash | `04ce0d7f09a061388aeef99bb49d9511848629114b9d113b38a96fdb7d99a894` |
+| Consumption receipt hash | `a711906712144a5935299ffed0c3cd50cf1fec4e78b0c643e3d75651c37d2ef8` |
+
+**Verification:** Six finalized writes plus binding and receipt readbacks matched the expected outcomes of the eight-step demo. Consensus labels and state readbacks are identified separately above. Source: operator-recorded Studio logs, December 3, 2026. [CI — 11 mock tests](https://github.com/bearbaba/SEMNULL/actions/runs/47005820532).
 
 ## Architecture
 
@@ -25,7 +53,7 @@ A scope is the hash of the domain separator, signer/owner, namespace, subject an
 
 ## Try on Studionet
 
-Deploy [contracts/SemanticNullifierRegistry.py](contracts/SemanticNullifierRegistry.py) in [GenLayer Studio](https://studio.genlayer.com/), no constructor arguments. Then deploy [contracts/NullifierConsumptionGate.py](contracts/NullifierConsumptionGate.py) with the finalized registry address as `registry_address`. Verify the gate's `get_bindings()`. Use a single test wallet for these writes. The following inputs and expected outcomes are **test vectors**, not actual transaction results.
+Deploy [contracts/SemanticNullifierRegistry.py](contracts/SemanticNullifierRegistry.py) in [GenLayer Studio](https://studio.genlayer.com/), no constructor arguments. Then deploy [contracts/NullifierConsumptionGate.py](contracts/NullifierConsumptionGate.py) with the finalized registry address as `registry_address`. Verify the gate's `get_bindings()`. Use a single test wallet for these writes. The following test vectors reproduce the demonstration and include a scope-isolation example.
 
 | Namespace | Subject | Kind | Text | Expected |
 |---|---|---|---|---|
