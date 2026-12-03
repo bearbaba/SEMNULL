@@ -45,7 +45,6 @@ def decide(answer, count):
 class SemanticNullifierRegistry(gl.Contract):
     scopes: TreeMap[str, str]
     attempts: TreeMap[str, str]
-    consumptions: TreeMap[str, str]
 
     def __init__(self):
         pass
@@ -65,10 +64,6 @@ class SemanticNullifierRegistry(gl.Contract):
     @gl.public.view
     def get_claim(self, claim_id: str) -> str:
         return self.attempts.get(claim_id, "{}")
-
-    @gl.public.view
-    def get_consumption(self, claim_id: str) -> str:
-        return self.consumptions.get(claim_id, "{}")
 
     @gl.public.write
     def register(self, namespace: str, subject: str, kind: str, text: str) -> None:
@@ -119,7 +114,7 @@ class SemanticNullifierRegistry(gl.Contract):
             raise Exception("invalid consensus output")
         status = decide(answer, len(candidates))
         record = {
-            "version": "semnull-v1", "claim_id": claim_id, "scope_key": key,
+            "version": "semnull-registry-v1", "claim_id": claim_id, "scope_key": key,
             "owner": owner, "namespace": namespace, "subject": subject, "kind": kind,
             "text": text, "candidate_ids": members, "assessment": answer,
             "candidate_set_hash": digest(candidates), "status": status,
@@ -130,16 +125,6 @@ class SemanticNullifierRegistry(gl.Contract):
         if status == "DISTINCT":
             self.scopes[key] = encode(members + [claim_id])
 
-    @gl.public.write
-    def consume(self, claim_id: str, expected_decision_hash: str) -> None:
-        record = json.loads(self.attempts.get(claim_id, "{}"))
-        if (record.get("status") != "DISTINCT" or record.get("owner") != gl.message.sender_address.as_hex.lower()
-                or record.get("decision_hash") != expected_decision_hash or claim_id in self.consumptions):
-            raise Exception("not authorized, invalid decision or already consumed")
-        receipt = {"nullifier": claim_id, "decision_hash": expected_decision_hash, "owner": record["owner"]}
-        receipt["receipt_hash"] = digest(receipt)
-        self.consumptions[claim_id] = encode(receipt)
-
     @gl.public.view
     def get_protocol_version(self) -> str:
-        return "semnull-v1"
+        return "semnull-registry-v1"
