@@ -2,7 +2,7 @@
 
 Two standalone, composable GenLayer Intelligent Contracts for scoped, semantic replay protection. Two differently worded claims can refer to the same entitlement even when their byte hashes differ.
 
-**V1 · GenLayer Studionet · Two composable contracts · 11 passing mock tests**
+**V1 · GenLayer Studionet · Two composable contracts · 21 passing mock tests**
 
 SEMNULL brings semantic replay protection to on-chain workflows: consensus distinguishes reworded claims from genuinely different claims, while a deterministic consumption gate enforces one-time use of accepted nullifiers.
 
@@ -79,3 +79,23 @@ The harness imports actual contract source with mocked storage, signer, cross-co
 Claims are public untrusted data. Never submit private financial records. JSON framing and categorical validation are defense in depth, not a guarantee against prompt injection or colluding models. Classification is scoped, probabilistic and does not prove entitlement validity. Duplicate attempts have no nullifier; no external settlement is authorized by this primitive alone. Exact replay of any recorded attempt is rejected; an ambiguous attempt is immutable. Challenge/reclassification and delegated consumers are intentionally outside V1. Use a controlled registrar and stable identifiers to prevent scope bypass or poisoning. No security audit.
 
 See [GenLayer consensus documentation](https://docs.genlayer.com/developers/intelligent-contracts/features/non-determinism).
+
+## Upgrade evidence — 07/12/2026
+
+Fresh Studionet demo on the live deployment (Muse wallet `0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0`, scope namespace `semnull-demo-20261207`, kind `milestone-payment`). Full transcript with readbacks: [tests/studionet-demo-transcript.txt](tests/studionet-demo-transcript.txt). Demo video: [video/semnull-demo.mp4](video/semnull-demo.mp4) (Muse TTS narration, real explorer frames). Security mapping: [SECURITY.md](SECURITY.md). Submission package: [SUBMISSION.md](SUBMISSION.md).
+
+| Step | Result | Transaction hash |
+|---|---|---|
+| Register A (500 USDC, milestone 2) | DISTINCT — nullifier issued | `0xeb8dd2de1f757f5cbb1ed337f0dfdf4bece0d78b2efabe1d1632c4a246b7763c` |
+| Consume A, wrong decision hash | Rejected — no receipt written | `0x315195afb51ecef13187ab74b4fc56cae9f8e8614b92af7c1f195f1311c77410` |
+| Consume A | Receipt `355a54a1…3906` | `0x144cb6590d08d01c6d321140c5bd7917fa2e9018142bde428dd9a56f02e55cd0` |
+| Register B (reworded A) | DUPLICATE — SAME vs spent claim A | `0x9c6ff815a1043c09e043495a3e841ebb71df3b987aeed363e3e1142e0df0be6c` |
+| Consume B | Rejected — no receipt written | `0xb426ba7b3ddf68a2b32d8d0675e0b85c1e1f410b8a851c308294eb9c7fe9160e` |
+| Register C (750 USDC, milestone 3) | DISTINCT | `0xd162a59e64073663308150c61d35eb649f413fcb7618b4b3ceaa338a5307c340` |
+| Consume C | Receipt `98d42e6f…0857` | `0xd53501092fb07d1caf9f021e219d4a0bc5b63bede3cb29dc3b73f0772b997fbd` |
+| Consume A again | Rejected — receipt unchanged | `0x64bbd147f08f041f06c5d43a7594bde7d4135939d684868a3941e86cf7f0d965` |
+| Exact replay of A | Rejected — scope unchanged | `0x8f197d2b8db19db6b00f77dfd372df47fc1f2182928c4b39a1d6c882faac94ff` |
+| Register A text, subject `grant-2027` | DISTINCT — cross-scope isolation | `0x97bef9092aed9e881b613b37c95d442f4384779f531475df0534f709dfd6cde9` |
+| Consume cross-scope claim | Receipt `bc89f375…499c` | `0x525a13f48c316cc09b02420a0420e3a84c6c2be44c76430b41734b2091c30d8e` |
+
+Rejections are proven by post-finalization state readbacks in the transcript. Test suite expanded to **21 tests** (10 upgrade tests: cross-scope consume isolation, FULL-scope consumption rejection, prompt-injection claim text, scope-membership binding, decision-hash binding, input bounds, UNKNOWN-label blocking, spent-claim candidate memory, AMBIGUOUS consumption, non-owner consumption) — [CI run 47801455216](https://github.com/bearbaba/SEMNULL/actions/runs/47801455216) success. `genvm-lint check` clean on both contracts (Registry 6 methods, Gate 3 methods), verified 07/12/2026. Explorer screenshots in [screenshots/](screenshots/).
