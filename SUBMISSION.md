@@ -47,8 +47,8 @@ Explorer per tx: `https://explorer-studio.genlayer.com/tx/<tx hash>`. Full trans
 
 ### Testing & security summary
 
-- **21/21 tests** (`python -m unittest discover -s tests -v`): 11 original state-machine tests + 10 upgrade tests added 07/12/2026 covering cross-scope consume isolation, FULL-scope consumption rejection, prompt-injection claim text, scope-membership binding, decision-hash binding over the assessment, input bounds, UNKNOWN-label blocking, spent-claim candidate memory, AMBIGUOUS consumption and non-owner consumption.
-- `genvm-lint check` clean on both contracts: SemanticNullifierRegistry 6 methods, NullifierConsumptionGate 3 methods.
+- **21/21 tests** (`python -m unittest discover -s tests -v`): 11 original state-machine tests + 10 upgrade tests added 07/12/2026 covering cross-scope consume isolation, FULL-scope consumption rejection, prompt-injection claim text, scope-membership binding, decision-hash binding over the assessment, input bounds, UNKNOWN-label blocking, spent-claim candidate memory, AMBIGUOUS consumption and non-owner consumption. CI run 47803187472 success (commit `d419a973`).
+- `genvm-lint check` clean on both contracts (verified 07/12/2026): SemanticNullifierRegistry 6 methods (5 view, 1 write), NullifierConsumptionGate 3 methods (2 view, 1 write).
 - SECURITY.md maps 19 checklist items to code mechanisms and proving tests.
 - Honest scope: Studionet/testnet demonstration, not independently audited; identity judged over at most 12 scope members with fail-closed FULL; scopes are per-owner by design; no funds move inside the contracts — the state effect is scope membership plus the one-time consumption receipt downstream payout logic pins to.
 
@@ -59,7 +59,7 @@ Explorer per tx: `https://explorer-studio.genlayer.com/tx/<tx hash>`. Full trans
 3. YouTube demo video: <!-- YOUTUBE_LINK: added by main agent after upload -->
 4. Explorer — Registry contract: https://explorer-studio.genlayer.com/address/0x69fdB5FDD9B276A5662460C258E1d519EFE10962
 5. Explorer — Gate contract: https://explorer-studio.genlayer.com/address/0xD2E746159CE86885Fb7a7F65f0dAaF639E565F98
-6. CI run: <!-- CI_LINK: added after push -->
+6. CI run: https://github.com/bearbaba/SEMNULL/actions/runs/47803187472 (21 tests OK, commit `d419a973`)
 
 ### Screenshot list (PNG in `screenshots/`)
 
