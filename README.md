@@ -82,7 +82,6 @@ See [GenLayer consensus documentation](https://docs.genlayer.com/developers/inte
 
 ## Upgrade evidence — 07/12/2026
 
-Fresh Studionet demo on the live deployment (Muse wallet `0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0`, scope namespace `semnull-demo-20261207`, kind `milestone-payment`). Full transcript with readbacks: [tests/studionet-demo-transcript.txt](tests/studionet-demo-transcript.txt). Demo video: [video/semnull-demo.mp4](video/semnull-demo.mp4) (Muse TTS narration, real explorer frames). Security mapping: [SECURITY.md](SECURITY.md). Submission package: [SUBMISSION.md](SUBMISSION.md).
 
 | Step | Result | Transaction hash |
 |---|---|---|
